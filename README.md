@@ -1,5 +1,3 @@
-# crps_solubility
-
 Training code for the paper "Beyond Point Estimates: Distributional Regression with Physics-Based Pretraining for Solubility Prediction".
 
 The model is a GNN (solute + solvent encoder) that predicts a histogram over log solubility and is trained with a CRPS loss. Regression (L1) and classification (cross entropy) variants are included as baselines.
