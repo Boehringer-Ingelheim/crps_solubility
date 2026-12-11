@@ -75,7 +75,7 @@ data:
   shuffle: True
   recreate_data: False
   data_dir: data
-  solubility_file: solubility.csv
+  solubility_file: solubility_public.csv
   split_method: smiles
   seed: 2025
   dft_features: ${model.dft_features}

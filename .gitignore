@@ -1,7 +1,8 @@
 __pycache__/
 *.pyc
 .venv/
-data/
+data/*
+!data/solubility_public.csv
 logs/
 hyperband/search/
 *.ckpt

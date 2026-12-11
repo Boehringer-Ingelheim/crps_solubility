@@ -85,7 +85,7 @@ data:
   shuffle: True
   recreate_data: False
   data_dir: data
-  solubility_file: solubility.csv
+  solubility_file: solubility_public.csv
   split_method: scaffold
   seed: 42
   dft_features: ${model.dft_features}

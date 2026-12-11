@@ -20,6 +20,8 @@ configs/
   reg.yaml                regression baseline
   classi.yaml             classification baseline
 hyperband/                hyperparameter search
+data/
+  solubility_public.csv   public solubility data used in the paper
 ```
 
 ## Setup
@@ -33,7 +35,7 @@ source .venv/bin/activate
 
 ## Training
 
-Run everything from the repo root. Data goes into `data/` (see `data.data_dir` and `data.solubility_file` in the configs). Graphs and splits are cached in the same folder on the first run.
+Run everything from the repo root. The configs point to `data/solubility_public.csv`, which contains the public data from BigSolDB 2.0, OCHEM, AqSolDB, SolProp, ESOL and BNNLabs. Graphs and splits are cached in `data/` on the first run.
 
 Pretraining:
 
