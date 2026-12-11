@@ -1,0 +1,97 @@
+trainer:
+  accelerator: auto
+  strategy: auto
+  devices: 1
+  num_nodes: 1
+  num_sanity_val_steps: 0
+  logger:
+    class_path: lightning.pytorch.loggers.TensorBoardLogger
+    init_args:
+      save_dir: ./logs/
+  callbacks:
+    - class_path: callbacks.TensorBoardEpochLogger
+    - class_path: callbacks.HyperbandResultWriter
+      init_args:
+        hyperband_metric: "val/loss"
+        hyperband_mode: "min"
+    - class_path: lightning.pytorch.callbacks.EarlyStopping
+      init_args:
+        patience: 50
+        monitor: "val/loss"
+  deterministic: "warn"
+model:
+  x_dim: 82
+  edge_dim: 17
+  layers: {{ [1, 2, 3, 4, 5] | random }}
+  embedding_size: {{ [16, 32, 64, 128] | random }}
+  dropout: {{ [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.8] | random }}
+  residual_interval: {{ [1, 2, 3, 4] | random }}
+  attn_heads: {{ [1, 2, 4, 8, 16] | random }}
+  gnn_layer: {{ ["gat", "gtrans", "gine"] | random }}
+  loss: "crps" # l1, crps, cross_entropy
+  bins: 10
+  store_predictions: True
+  original_scale_loss: False
+  weighted_loss: False
+  targets: 
+  - log_sol_mol_per_l
+  - log_sol_mg_per_g
+  - cosmo_log_sol_rel
+  {% set transformer = ["Yes", "No"] | random %}
+  {% if transformer == "Yes" %}
+  embedding_transformer:
+    class_path: model_layers.EmbeddingTransformer
+    init_args:
+      embedding_size: ${model.embedding_size}
+      attention_heads: ${model.attn_heads}
+      dropout_rate: ${model.dropout}
+  {% endif %}
+  {% set pooling = ["attention", "simple"] | random %}
+  {% if pooling == "attention" %}
+  pooling_module:
+    class_path: model_layers.AttentionPooling
+    init_args:
+      embedding_size: ${model.embedding_size}
+      layers: {{ [1, 2, 3, 4, 5] | random }}
+      attention_heads: {{ [1, 2, 4, 8, 16] | random }}
+      dropout_rate: ${model.dropout}
+  {% else %}
+  pooling_module:
+    class_path: model_layers.SimplePooling
+    init_args:
+      pooling_func: {{ ["mean", "max", "sum"] | random }}
+      embedding_size: ${model.embedding_size}
+  {% endif %}
+  readout_module:
+    class_path: model_layers.FeedForwardReadout
+    init_args:
+      input_size: ${model.embedding_size}
+      targets: ${model.targets}
+      loss: ${model.loss}
+      bins: ${model.bins}
+      embedding_size: {{ [16, 32, 64, 128] | random }}
+      dropout_rate: ${model.dropout}
+      layers: {{ [1, 2, 3, 4, 5] | random }}
+      activation_func: {{ ["gelu", "relu", "leaky_relu"] | random }}
+  optimizer:
+    class_path: torch.optim.AdamW
+    init_args:
+      lr: {{ [0.0001, 0.0005, 0.001, 0.005, 0.01, 0.05, 0.1] | random }}
+      eps: {{ [0.0001, 0.000001, 0.00000001] | random }}
+      weight_decay: {{ [0.0001, 0.0005, 0.001, 0.005, 0.01, 0.05, 0.1] | random }}     
+  dft_features: []
+data:
+  batch_size: {{ [32, 64, 96, 128, 192, 256, 512] | random }}
+  shuffle: True
+  recreate_data: False
+  data_dir: data
+  solubility_file: solubility.csv
+  split_method: scaffold
+  seed: 42
+  dft_features: ${model.dft_features}
+  dft_data_file: null
+  loss: ${model.loss}
+  bins: ${model.bins}
+  bin_strategy: "quantile" # uniform
+  targets: ${model.targets}
+seed_everything: 42

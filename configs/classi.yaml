@@ -1,0 +1,91 @@
+trainer:
+  accelerator: auto
+  strategy: auto
+  devices: 1
+  num_nodes: 1
+  num_sanity_val_steps: 0
+  logger:
+    class_path: lightning.pytorch.loggers.TensorBoardLogger
+    init_args:
+      save_dir: ./logs/
+  callbacks:
+    - class_path: callbacks.TensorBoardEpochLogger
+    - class_path: callbacks.HyperbandResultWriter
+      init_args:
+        hyperband_metric: "val/loss"
+        hyperband_mode: "min"
+    - class_path: lightning.pytorch.callbacks.EarlyStopping
+      init_args:
+        patience: 50
+        monitor: "val/loss"
+    - class_path: lightning.pytorch.callbacks.ModelCheckpoint
+      init_args:
+        monitor: val/loss 
+        mode: min     
+        save_top_k: 1  
+        filename: "best-checkpoint-{epoch:02d}-{val_loss:.2f}"
+        verbose: True
+        save_last: False
+  deterministic: "warn"
+model:
+  x_dim: 82
+  edge_dim: 17
+  layers: 4
+  embedding_size: 128
+  dropout: 0.0
+  residual_interval: 1
+  attn_heads: 16
+  gnn_layer: gtrans
+  loss: "cross_entropy" # l1, crps, cross_entropy
+  bins: 50
+  store_predictions: True
+  original_scale_loss: False
+  weighted_loss: False
+  runmode: train
+  targets: 
+  - log_sol_mol_per_l
+  - log_sol_mg_per_g
+  - cosmo_log_sol_rel
+  - k_log_sol_mol_per_l
+  pooling_module:
+    class_path: model_layers.SimplePooling
+    init_args:
+      pooling_func: mean
+      embedding_size: ${model.embedding_size}
+  readout_module:
+    class_path: model_layers.FeedForwardReadout
+    init_args:
+      input_size: ${model.embedding_size}
+      targets: ${model.targets}
+      loss: ${model.loss}
+      bins: ${model.bins}
+      embedding_size: 128
+      dropout_rate: ${model.dropout}
+      layers: 5
+      activation_func: relu
+  optimizer:
+    class_path: torch.optim.AdamW
+    init_args:
+      lr: 0.0001
+      eps: 0.0001
+      weight_decay: 0.0005            
+  dft_features: []
+data:
+  batch_size: 128
+  shuffle: True
+  recreate_data: False
+  data_dir: data
+  solubility_file: solubility.csv
+  split_method: random
+  seed: 2025
+  dft_features: ${model.dft_features}
+  dft_data_file: null
+  loss: ${model.loss}
+  bins: ${model.bins}
+  bin_strategy: uniform
+  original_scale_loss: ${model.original_scale_loss}
+  precomputed_bins: True
+  bin_dir: src/bins.yaml
+  targets: ${model.targets}
+seed_everything: 2025
+
