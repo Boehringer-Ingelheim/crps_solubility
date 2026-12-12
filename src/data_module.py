@@ -2,7 +2,7 @@ import lightning as L
 import numpy as np
 import random
 import torch
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from torch_geometric.loader import DataLoader
 
 from dataset_single import MoleculeDataset
@@ -33,7 +33,7 @@ class SolubilityDataModule(L.LightningDataModule):
         cv_folds=5,
     ):
         super().__init__()
-        self.data_dir = PurePath(data_dir)
+        self.data_dir = Path(data_dir).resolve()
         self.solubility_file = PurePath(solubility_file)
         self.recreate_data = recreate_data
         self.shuffle = shuffle
