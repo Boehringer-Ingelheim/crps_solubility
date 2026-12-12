@@ -49,11 +49,13 @@ Training from scratch:
 python src/trainer.py --config configs/crps.yaml --data.fold_idx 5
 ```
 
-Finetuning from the pretrained checkpoint:
+Finetuning from the COSMO-RS pretraining checkpoint (50 completed epochs):
+
+The checkpoint is stored with Git LFS. With Git LFS installed, run `git lfs pull` from the repository root to download it before finetuning.
 
 ```
 python src/trainer.py --config configs/crps.yaml --data.fold_idx 5 \
-    --model.runmode finetune --model.checkpoint_path <path/to/pretrain.ckpt>
+    --model.runmode finetune --model.checkpoint_path ckpt/pretrain.ckpt
 ```
 
 Testing:

@@ -6,3 +6,4 @@ data/*
 logs/
 hyperband/search/
 *.ckpt
+!ckpt/pretrain.ckpt
